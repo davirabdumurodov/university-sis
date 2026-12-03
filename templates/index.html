@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <title>Universitet Talabalarini Boshqarish Tizimi</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<nav class="navbar navbar-dark bg-primary mb-4">
+    <div class="container">
+        <span class="navbar-brand mb-0 h1">Universitet Talabalarini Boshqarish Tizimi (SIS)</span>
+        <span class="badge bg-light text-primary">Bulutli Texnologiyalar — 1-variant</span>
+    </div>
+</nav>
+<div class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, msg in messages %}
+        <div class="alert alert-{{ category }}">{{ msg }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    <div class="row mb-4">
+        <div class="col-md-5">
+            <div class="card shadow-sm">
+                <div class="card-header bg-dark text-white">Yangi guruh qo'shish</div>
+                <div class="card-body">
+                    <form action="/groups/add" method="POST" class="row g-2">
+                        <div class="col-4"><input type="text" name="group_name" class="form-control" placeholder="KI-211" required></div>
+                        <div class="col-5"><input type="text" name="faculty" class="form-control" placeholder="Fakultet" required></div>
+                        <div class="col-3"><button type="submit" class="btn btn-primary w-100">Qo'shish</button></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-7">
+            <div class="card shadow-sm">
+                <div class="card-header bg-dark text-white">Talaba qidirish</div>
+                <div class="card-body">
+                    <form action="/" method="GET" class="d-flex gap-2">
+                        <input type="text" name="q" value="{{ search_query }}" class="form-control" placeholder="Talaba F.I.Sh. yoki ID kodini kiriting...">
+                        <button type="submit" class="btn btn-outline-primary">Qidirish</button>
+                        <a href="/" class="btn btn-outline-secondary">Tozalash</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Talaba qo'shish formasi va Talabalar ro'yxati jadvali -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-primary text-white">Yangi talabani ro'yxatga olish</div>
+        <div class="card-body">
+            <form action="/students/add" method="POST" class="row g-2">
+                <div class="col-md-3"><input type="text" name="full_name" class="form-control" placeholder="F.I.Sh." required></div>
+                <div class="col-md-2"><input type="text" name="student_code" class="form-control" placeholder="ID (T-001)" required></div>
+                <div class="col-md-3"><input type="email" name="email" class="form-control" placeholder="Email" required></div>
+                <div class="col-md-2">
+                    <select name="group_id" class="form-select" required>
+                        {% for g in groups %}<option value="{{ g.id }}">{{ g.guruh_nomi }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2"><button type="submit" class="btn btn-success w-100">Saqlash</button></div>
+            </form>
+        </div>
+    </div>
+
+    <table class="table table-bordered table-hover bg-white shadow-sm">
+        <thead class="table-dark">
+            <tr>
+                <th>ID kodi</th><th>F.I.Sh.</th><th>Guruh</th><th>O'rtacha ball</th><th>GPA</th><th>Holati</th><th>Amallar</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in records %}
+            <tr>
+                <td>{{ item.student.talaba_kodi }}</td>
+                <td>{{ item.student.fish }}</td>
+                <td>{{ item.student.group.guruh_nomi }}</td>
+                <td>{{ item.metrics.avg_score }}</td>
+                <td><strong>{{ item.metrics.gpa }}</strong></td>
+                <td>{{ item.metrics.status }}</td>
+                <td>
+                    <form action="/students/delete/{{ item.student.id }}" method="POST" style="display:inline;">
+                        <button class="btn btn-sm btn-danger">O'chirish</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+</body>
+</html>
